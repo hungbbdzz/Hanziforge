@@ -4,6 +4,7 @@
 > **Môn học:** Chuyên đề 4: Phát triển sản phẩm với AI (AI Product Development) — VKU 2026  
 > **Tác giả:** [hungbbdzz](https://github.com/hungbbdzz)  
 > **Repository:** [github.com/hungbbdzz/Hanziforge](https://github.com/hungbbdzz/Hanziforge)  
+> **CI Status:** [![HanziForge CI](https://github.com/hungbbdzz/Hanziforge/actions/workflows/ci.yml/badge.svg)](https://github.com/hungbbdzz/Hanziforge/actions/workflows/ci.yml)
 
 ---
 
@@ -191,7 +192,14 @@ Dự án đã hoàn thành toàn diện 100% tất cả 13 tuần học và bổ
 
 ### 📚 Hồ Sơ Thiết Kế, Kiểm Thử & Quản Trị AI
 - 🎨 **Review thiết kế & phản hồi người dùng:** [`docs/DESIGN_REVIEW.md`](docs/DESIGN_REVIEW.md)
-- 🤖 **Đặc tả giao việc AI & nhật ký review-sửa-kiểm lại:** [`docs/AI_WORKFLOW_LOG.md`](docs/AI_WORKFLOW_LOG.md)
-- 🛡️ **Kiểm soát AI, giới hạn quyền & bảo mật:** [`docs/AI_GOVERNANCE.md`](docs/AI_GOVERNANCE.md)
-- ✅ **Kết quả đo kiểm & log chạy thực tế:** [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md)
+- 🤖 **Đầu vào giao việc AI & nhật ký review-sửa-kiểm lại:** [`docs/AI_WORKFLOW_LOG.md`](docs/AI_WORKFLOW_LOG.md)
+- 🛡️ **Kiểm soát AI, giới hạn quyền & phê duyệt:** [`docs/AI_GOVERNANCE.md`](docs/AI_GOVERNANCE.md)
+- ✅ **Kết quả đo kiểm & CI chạy theo phiên bản:** [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md)
 - 🏛️ **Kiến trúc kỹ thuật chi tiết:** [`HANZIFORGE_SYSTEM_DOCS.md`](HANZIFORGE_SYSTEM_DOCS.md)
+
+---
+
+## 👨‍💻 Tác Giả & Quy Trình Đóng Góp (Author & Attribution)
+
+- **Dự án cá nhân (1 thành viên):** **Nguyễn Văn Hùng (`@hungbbdzz`)** — phụ trách **100%** toàn bộ các phần việc: phân tích yêu cầu & đặc tả PRD, thiết kế giao diện & responsive CSS, pipeline dữ liệu Unihan/CVDICT (`scripts/`), engine hình học không gian 2D (`js/builder.js`), quản lý trạng thái (`js/state.js`), bộ test tự động (`tests/`), và tài liệu hệ thống.
+- **Lưu ý về định danh commit Git:** Lịch sử `main` có 2 chuỗi tên tác giả (`hungbbdzz <hungabc2206@gmail.com>` khi commit từ máy local và `Nguyễn Văn Hùng <143936531+hungbbdzz@users.noreply.github.com>` ở commit `f996185` thực hiện trực tiếp qua GitHub Web UI) — cả hai đều thuộc cùng một tài khoản GitHub `@hungbbdzz`.

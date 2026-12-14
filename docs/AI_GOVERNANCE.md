@@ -42,3 +42,12 @@ Quy tắc văn bản chỉ là phần khai báo; dự án áp dụng kiểm soá
      - Xác nhận payload XSS và prototype pollution bị chặn thành công.
 3. **Lớp cổng kiểm tra CI tự động ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)):**
    - Mọi push/PR lên `main` đều tự động chạy `node -c`, `node --test tests/*.test.js` (gồm cả `safety_audit` và `data_quality`) và `node scripts/run_benchmarks.js`.
+
+---
+
+## 4. Quy Trình Phê Duyệt Bởi Người Thực Hiện (Human-in-the-Loop Sign-Off)
+
+Mọi mã nguồn hoặc thay đổi dữ liệu do AI đề xuất chỉ được coi là hợp lệ sau khi **người duyệt trực tiếp (`Nguyễn Văn Hùng / @hungbbdzz`)** hoàn tất 3 bước kiểm soát trước khi commit lên `main`:
+1. **Rà soát phạm vi & bảo mật (`git diff`):** Xác nhận AI không chạm vào dữ liệu nguồn gốc (`CVDICT.u8`, `dictionary.txt`, `Unihan_Readings.txt`), không thêm URL ngoài allowlist, và không sinh secret/code đánh giá thiếu an toàn.
+2. **Chạy kiểm chứng bắt buộc:** Tự chạy `npm test` (đạt 20/20 pass) và `npm run bench` (đạt `p99 < 6.94 ms`).
+3. **Ký nhận kết quả kiểm tra:** Ghi nhận commit đối chiếu và trạng thái phê duyệt của người duyệt vào bảng **Phần C — Human Sign-Off Log** trong [`docs/AI_WORKFLOW_LOG.md`](AI_WORKFLOW_LOG.md).

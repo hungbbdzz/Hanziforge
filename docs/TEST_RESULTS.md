@@ -1,8 +1,8 @@
 # ✅ Kết Quả Kiểm Thử & Đo Hiệu Năng (Test & Benchmark Results)
 
 > **Tài liệu đối chiếu:** Rubric `E3` (Test theo hành vi) và `E4` (Kết quả đã kiểm)  
-> **Phiên bản được đo kiểm:** Commit `c961f64` (và kiểm lại sau mọi thay đổi qua CI [`.github/workflows/ci.yml`](../.github/workflows/ci.yml))  
-> **Môi trường chạy thực tế:** Windows (`Node.js v24.19.0`)
+> **Phiên bản mã nguồn/test được đo kiểm:** Commit `c961f64` (và kiểm lại 20/20 pass sau các cập nhật tài liệu; xem CI trực tiếp gắn theo từng SHA tại [GitHub Actions — HanziForge CI](https://github.com/hungbbdzz/Hanziforge/actions/workflows/ci.yml))  
+> **Môi trường chạy thực tế:** Windows (`Node.js v24.19.0`) & Ubuntu CI (`Node.js 22`)
 
 ---
 
