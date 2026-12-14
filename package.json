@@ -1,0 +1,13 @@
+{
+  "name": "hanziforge",
+  "version": "2.0.0",
+  "private": true,
+  "description": "HanziForge — Interactive 2D Spatial Hanzi Fusion Learning Platform",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "bench": "node scripts/run_benchmarks.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
