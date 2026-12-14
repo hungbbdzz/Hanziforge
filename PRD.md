@@ -147,19 +147,19 @@ Học chữ Hán theo phương pháp truyền thống (ghi nhớ máy móc từn
 
 | Feature | Module | Status |
 |---------|--------|--------|
-| 214 KangXi radicals grid | `radicals.js` | ✅ Week 3 |
-| Search + filter | `radicals.js` | ✅ Week 3 |
-| Drag-and-drop canvas | `builder.js` | ✅ Week 3 |
-| Curated demo palette (20 bộ thủ khả dụng) | `radicals.js` | ✅ Week 4 |
-| Basic fusion (24 demo recipes) | `builder.js` | ✅ Week 4 |
-| Full spatial engine (8,660 recipes) | `builder.js` | 🔄 Week 4 |
-| HanziWriter stroke animation | `radicals.js` | 🔄 Week 5 |
-| CVDICT definitions | `app.js` | 🔄 Week 6 |
-| XP / Level / Streak | `state.js` | 🔄 Week 7 |
-| Full Hanzi database (9,574 chars) | `data/` | 🔄 Week 8 |
-| Bilingual sentences | `data/` | 🔄 Week 11 |
-| Audio pronunciation | `audio.js` | 🔄 Week 11 |
-| PWA offline | `sw.js` | 🔄 Week 12 |
+| 214 KangXi radicals grid & variants | `radicals.js` | ✅ Completed |
+| Search + filter (4-in-1 NFD) | `radicals.js`, `builder.js` | ✅ Completed |
+| Drag-and-drop 2D canvas | `builder.js` | ✅ Completed |
+| Curated demo palette (20 bộ thủ khả dụng) | `radicals.js` | ✅ Completed |
+| Basic & full spatial engine (8,669 recipes) | `builder.js` | ✅ Completed |
+| HanziWriter stroke animation & quiz | `radicals.js`, `app.js` | ✅ Completed |
+| CVDICT definitions (99.58% VI coverage) | `data/`, `app.js` | ✅ Completed |
+| XP / Level / Streak & JSON Backup | `state.js` | ✅ Completed |
+| Full Hanzi database (9,574 chars) | `data/` | ✅ Completed |
+| Bilingual sentences | `data/sentences_db.js` | ✅ Completed |
+| Audio pronunciation & Web Audio FX | `js/audio.js` | ✅ Completed |
+| PWA offline & FPS telemetry HUD | `sw.js`, `manifest.json`, `js/fps_meter.js` | ✅ Completed |
+| Unit, Data Quality & AI Safety Tests | `tests/*.test.js` | ✅ Completed (`20/20 pass`) |
 
 ### 4.2 Non-Functional Requirements
 
@@ -182,13 +182,13 @@ Học chữ Hán theo phương pháp truyền thống (ghi nhớ máy móc từn
 
 ---
 
-## 6. AI Tools Used
+## 6. AI Tools Used, Acceptance Criteria & Governance
 
-| Phase | Tool | Usage |
-|-------|------|-------|
-| Ideation | Gemini | Product concept, problem framing |
-| Data Pipeline | Gemini | PowerShell script to parse Unihan + CVDICT |
-| UI Design | Gemini | HTML structure, CSS design system |
-| Logic | Gemini | Spatial geometry engine, recipe matching |
-| Docs | Gemini | This PRD, ROADMAP, system architecture |
-| Refactoring | Gemini | Code review, inline CSS elimination |
+| Phase | Tool | Usage & Constraints | Acceptance / Verification |
+|-------|------|---------------------|---------------------------|
+| Ideation & PRD | Gemini | Product concept, user stories US-01..US-07 | Đối chiếu UI/Flow tại [`docs/DESIGN_REVIEW.md`](docs/DESIGN_REVIEW.md) |
+| Data Pipeline | Gemini | Script `build_data.ps1` parse Unihan + CVDICT (read-only raw corpora, lọc bỏ nghĩa họ người) | `>= 214` bộ thủ, `>= 8,660` công thức, `>= 99%` nghĩa Việt, `0` tag rác ([`tests/data_quality.test.js`](tests/data_quality.test.js)) |
+| UI Design | Gemini | HTML structure, CSS design system, 4-in-1 search, UX review | Tách class CSS (không inline CSS tràn lan), escape XSS input ([`docs/DESIGN_REVIEW.md`](docs/DESIGN_REVIEW.md)) |
+| Logic & Testing | Gemini | Spatial geometry engine (13 IDS layouts), allographs, unit tests | 20/20 test pass & p99 `< 6.94 ms` ([`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md)) |
+| Docs & Refactoring | Gemini | PRD, ROADMAP, system architecture, AI review traceability | Truy vết lỗi → quyết định → sửa → kiểm lại ([`docs/AI_WORKFLOW_LOG.md`](docs/AI_WORKFLOW_LOG.md)) |
+| AI Safety & Guardrails | Gemini + CI | Giới hạn quyền đọc-chỉ dữ liệu nguồn, không lộ save/PII, chặn XSS/prototype pollution | Chính sách & audit tự động tại [`docs/AI_GOVERNANCE.md`](docs/AI_GOVERNANCE.md) & [`tests/safety_audit.test.js`](tests/safety_audit.test.js) |
