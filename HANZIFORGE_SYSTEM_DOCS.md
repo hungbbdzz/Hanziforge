@@ -28,10 +28,10 @@ International datasets (such as *MakeMeAHanzi*) provide 9,574 decomposed charact
 
 ### 1.2. Delivered Solution
 - **2D Freeform Canvas Engine:** Spatial fusion algorithm operating in real-time ($O(1)$ lookup).
-- **100% Sino-Vietnamese Coverage:** Extracted from the **Unicode Consortium (Unihan)** database.
-- **CVDICT Integration (122,591 entries):** Providing **99.2% authentic Vietnamese definition coverage**.
-- **Full KangXi 214 Radicals & Positional Variants:** (`亻`, `氵`, `灬`, `扌`, `忄`, `犭`, `礻`, `衤`, `⺮`, `阝`, `辶`...).
-- **253,000+ Clean Bilingual Sentence Corpus:** Multi-domain authentic sentence examples covering 6,800+ characters.
+- **Sino-Vietnamese Coverage (`Unihan_Readings.txt`):** **3,321** direct Unihan `kVietnamese` mappings in `CHARACTERS_DB` covering core & HSK characters, plus Sino-Vietnamese names for all KangXi radicals.
+- **CVDICT Integration (122,591 entries):** Providing **99.58% authentic Vietnamese definition coverage** (9,534 / 9,574 characters).
+- **Full KangXi 214 Radicals & Positional Variants:** **256** palette tokens (`亻`, `氵`, `灬`, `扌`, `忄`, `犭`, `礻`, `衤`, `⺮`, `阝`, `辶`...) + `ALLOGRAPH_MAP` (103 equivalence keys).
+- **Bilingual Sentence Corpus (`data/sentences_db.js`):** Curated HSK 1–6 CN–VI sentences + dynamic compound-based sentence synthesis across `CHARACTERS_DB`.
 
 ---
 
@@ -165,30 +165,46 @@ Token Count on Canvas:
 ## 7. PROJECT DIRECTORY STRUCTURE & FILE MAP
 
 ```
-Chuyên đề 4/
+hanziforge/
 ├── index.html                       # HTML5 Single Page Application
+├── manifest.json                    # PWA Web App Manifest
+├── sw.js                            # Service Worker for offline static caching
+├── package.json                     # Zero-dependency test & benchmark runner scripts
 ├── HANZIFORGE_SYSTEM_DOCS.md        # Technical System Specification (This file)
-├── PROJECT_ROADMAP.md               # Milestones, Completed Tasks & Future Roadmap
+├── PRD.md                           # Product Requirements Document & AI Acceptance Criteria
+├── ROADMAP.md                       # Milestones, Completed Tasks & Chapter Mapping
 ├── css/
 │   └── style.css                    # Dark Slate & Amber Gold Theme (60-144 FPS Optimized)
 ├── js/
-│   ├── app.js                       # Navigation, Pinyin conversion, Modal controllers
+│   ├── app.js                       # Navigation, Pinyin conversion, Modal controllers, escapeHtml
 │   ├── builder.js                   # 2D Spatial Geometry Engine, 1-Click Fusion, Codex
 │   ├── radicals.js                  # 214 KangXi Radicals, HanziWriter stroke animation & quiz
 │   ├── audio.js                     # Web Speech API & Sound synthesizer
 │   ├── fps_meter.js                 # Real-time FPS monitoring HUD
-│   └── state.js                     # LocalStorage sync, XP, Level, Save/Load JSON Engine
+│   └── state.js                     # LocalStorage sync, XP, Level, Hardened Save/Load JSON Engine
 ├── data/
-│   ├── hanzi_data_runtime.js        # [Runtime] 214 Radicals, 8,660 Recipes, 9,574 Hanzi records
-│   ├── sentences_db.js              # [Runtime] 6,814 Hanzi with 100% clean bilingual examples
+│   ├── hanzi_data_runtime.js        # [Runtime] 256 Radicals & Variants, 8,669 Recipes, 9,574 Hanzi
+│   ├── sentences_db.js              # [Runtime] Curated & compound-synthesized bilingual examples
 │   ├── chinese_variants.js          # [Runtime] Bi-directional Simplified <-> Traditional engine
 │   ├── hsk_etymology.js             # [Runtime] HSK Levels 1-6 & Mnemonic Etymology records
-│   ├── cmn_vie_sentences.tsv        # [Master Data] 253,427 clean parallel sentence corpus
 │   ├── CVDICT.u8                    # [Raw Source] CC-CEDICT Vietnamese Dictionary (122k entries)
 │   ├── dictionary.txt               # [Raw Source] MakeMeAHanzi Decomposition Records (9.5k chars)
 │   └── unihan/
 │       └── Unihan_Readings.txt      # [Raw Source] Official Unicode Consortium kVietnamese dataset
-└── scripts/
-    ├── build_data.ps1               # PowerShell Pipeline: Unihan + CVDICT + IDS -> HanziForge DB
-    └── export_runtime.ps1           # PowerShell Pipeline: Packs databases into hanzi_data_runtime.js
+├── scripts/
+│   ├── build_data.ps1               # PowerShell Pipeline: Unihan + CVDICT + IDS -> HanziForge DB
+│   ├── export_runtime.ps1           # PowerShell Pipeline: Packs databases into hanzi_data_runtime.js
+│   └── run_benchmarks.js            # Node.js reproducible performance benchmark
+├── tests/                           # Zero-dependency Node.js test suite (20 assertions)
+│   ├── helpers/dom_mock.js          # Lightweight DOM & LocalStorage mock
+│   ├── spatial_geometry.test.js     # 13 IDS layouts, allographs, error & boundary tests
+│   ├── builder_and_state.test.js    # Crafting, undo/max-3 errors, XP/streak, JSON import tests
+│   ├── data_quality.test.js         # Automated verification of Unihan/CVDICT/Sentences criteria
+│   └── safety_audit.test.js         # XSS escaping, prototype pollution & allowlist audit
+├── docs/
+│   ├── DESIGN_REVIEW.md             # UI/UX review & usability feedback log vs PRD
+│   ├── AI_WORKFLOW_LOG.md           # AI task specs & review-fix-verify traceability log
+│   ├── AI_GOVERNANCE.md             # AI data minimization, permissions & safety controls
+│   └── TEST_RESULTS.md              # Captured test & benchmark logs
+└── .github/workflows/ci.yml         # Automated CI running syntax, tests, and benchmarks
 ```

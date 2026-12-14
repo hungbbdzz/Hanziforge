@@ -69,25 +69,35 @@ Dự án tuân theo tiêu chuẩn **Zero-Build, Pure Vanilla Web Architecture**:
 
 ```
 hanziforge/
-├── index.html            # Ứng dụng Single Page Web App
-├── README.md             # Tài liệu hướng dẫn & kiến trúc hệ thống
-├── PRD.md                # Bản đặc tả yêu cầu sản phẩm (Product Requirements)
+├── index.html            # Ứng dụng Single Page Web App (PWA ready)
+├── manifest.json         # Cấu hình Web App Manifest
+├── sw.js                 # Service Worker cache tài nguyên offline
+├── package.json          # Script chạy test & đo hiệu năng (0 dependency ngoài)
+├── README.md             # Tài liệu hướng dẫn & tổng quan hệ thống
+├── PRD.md                # Đặc tả yêu cầu sản phẩm & tiêu chí AI
 ├── ROADMAP.md            # Lộ trình phát triển qua các tuần
+├── HANZIFORGE_SYSTEM_DOCS.md # Đặc tả kiến trúc hệ thống & giải thuật 2D
 ├── css/
 │   └── style.css         # Toàn bộ Design System, animations, layout
 ├── js/
-│   ├── app.js            # Điều hướng tab, quản trị Modal, trạng thái cơ sở
-│   ├── radicals.js       # Dữ liệu bộ thủ Khang Hy, bộ lọc Palette, Modal chi tiết
-│   ├── builder.js        # Engine phân tích không gian 2D, thuật toán dung hợp & Codex
-│   └── state.js          # Engine lưu trữ trạng thái người chơi & LocalStorage
+│   ├── app.js            # Điều hướng tab, Modal, escapeHtml, Smart Synergy
+│   ├── radicals.js       # 256 bộ thủ & biến thể, bộ lọc, HanziWriter quiz
+│   ├── builder.js        # Engine không gian 2D (13 mẫu IDS), dung hợp & Codex
+│   ├── audio.js          # Web Audio FX ngũ cung & Web Speech TTS
+│   ├── fps_meter.js      # HUD đo FPS thời gian thực (Alt+F)
+│   └── state.js          # LocalStorage, Streak, XP & Import/Export JSON an toàn
 ├── data/
-│   ├── hanzi_data_runtime.js # Bộ dữ liệu runtime 9.574 chữ Hán & 8.660 công thức
+│   ├── hanzi_data_runtime.js # 256 bộ thủ/biến thể, 8.669 công thức, 9.574 chữ Hán
+│   ├── sentences_db.js       # Câu ví dụ song ngữ Trung–Việt & tổng hợp ngữ cảnh
 │   ├── chinese_variants.js   # Bảng đối ứng Giản thể ↔ Phồn thể
-│   ├── hsk_etymology.js      # Dữ liệu HSK và phân tích từ nguyên
-│   └── CVDICT.u8             # Từ điển Hán - Việt tiêu chuẩn (122.627 mục từ)
+│   ├── hsk_etymology.js      # Dữ liệu HSK 1–6 và phân tích từ nguyên
+│   └── CVDICT.u8             # Từ điển Hán–Việt (122.591 mục từ)
+├── tests/                # Bộ unit test hành vi, chất lượng dữ liệu & an toàn AI
+├── docs/                 # Tài liệu Design Review, AI Workflow Log, Governance, Test Results
 └── scripts/
     ├── build_data.ps1        # Pipeline xử lý dữ liệu ngôn ngữ học tự động
-    └── export_runtime.ps1    # Script xuất gói runtime JS tối ưu hóa
+    ├── export_runtime.ps1    # Script xuất gói runtime JS tối ưu hóa
+    └── run_benchmarks.js     # Đo kiểm hiệu năng 2D Spatial Engine & Codex search
 ```
 
 ---
@@ -168,9 +178,20 @@ Hiện tại trong bản demo, bạn có thể thử nghiệm các công thức 
 
 ---
 
-## 🎯 Kết Quả Nghiệm Thu & Đóng Gói (Release v2.0)
+## 🎯 Kết Quả Nghiệm Thu, Kiểm Thử & Tài Liệu Kỹ Thuật (Release v2.0)
 
-Dự án đã hoàn thành toàn diện 100% tất cả 13 tuần học theo đúng tiến độ lộ trình môn học:
-1. **Hệ sinh thái dữ liệu hoàn chỉnh:** 214 Bộ thủ Khang Hy chuẩn + 42 biến thể vị trí (allographs), 8.660 công thức ghép chữ, 9.574 chữ Hán chuẩn âm Hán–Việt với định nghĩa tiếng Việt CVDICT, và kho ngữ liệu 253.000+ câu song ngữ Trung–Việt.
-2. **Engine hình học không gian 2D:** Bàn ghép Điền Tự Cách tự do không phụ thuộc lưới cứng, thuật toán nhận diện thời gian thực 10 bố cục IDS (Trái–Phải, Trên–Dưới, Bao bọc...), hỗ trợ ghép đệ quy đa cấp (Recursive Compound Crafting).
-3. **Đa phương tiện & Tối ưu hiệu năng:** Bộ tổng hợp âm thanh định hướng Á Đông Web Audio FX, phát âm chuẩn Web Speech TTS, màn hình HUD đo đạc 60–144 FPS telemetry (phím tắt `Alt+F`), tối ưu CSS containment và hỗ trợ PWA offline.
+Dự án đã hoàn thành toàn diện 100% tất cả 13 tuần học và bổ sung bộ kiểm chứng tự động:
+1. **Hệ sinh thái dữ liệu hoàn chỉnh:** 214 Bộ thủ Khang Hy chuẩn + 42 biến thể vị trí (`256` mục trong `RADICALS_DATA` + `103` key `ALLOGRAPH_MAP`), **8.669** công thức ghép chữ, **9.574** chữ Hán (đạt **99.58%** phủ nghĩa tiếng Việt từ CVDICT), và câu ví dụ song ngữ Trung–Việt trong [`data/sentences_db.js`](data/sentences_db.js).
+2. **Engine hình học không gian 2D:** Bàn ghép Điền Tự Cách tự do, nhận diện thời gian thực **13 bố cục IDS** (Trái–Phải, Trên–Dưới, Bao bọc, Kim tự tháp, 3 phần ngang/dọc...), hỗ trợ ghép đệ quy đa cấp (Recursive Compound Crafting).
+3. **Đa phương tiện & Tối ưu hiệu năng:** Web Audio FX ngũ cung, phát âm Web Speech TTS, màn hình HUD đo 60–144 FPS telemetry (phím tắt `Alt+F`), CSS containment và PWA offline.
+4. **Kiểm thử tự động & Đo kiểm hiệu năng (`npm test`, `npm run bench`):**
+   - `node --test tests/*.test.js` — **20/20** ca kiểm thử pass (luồng chính, ca lỗi biên, chất lượng dữ liệu, bảo mật XSS & prototype pollution).
+   - `node scripts/run_benchmarks.js` — `SpatialGeometry.analyze()` (×2.000 lượt) đạt `p99 = 0.1131 ms < 6.94 ms` (đáp ứng ngân sách 144 FPS).
+   - Tự động chạy qua GitHub Actions CI tại [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
+### 📚 Hồ Sơ Thiết Kế, Kiểm Thử & Quản Trị AI
+- 🎨 **Review thiết kế & phản hồi người dùng:** [`docs/DESIGN_REVIEW.md`](docs/DESIGN_REVIEW.md)
+- 🤖 **Đặc tả giao việc AI & nhật ký review-sửa-kiểm lại:** [`docs/AI_WORKFLOW_LOG.md`](docs/AI_WORKFLOW_LOG.md)
+- 🛡️ **Kiểm soát AI, giới hạn quyền & bảo mật:** [`docs/AI_GOVERNANCE.md`](docs/AI_GOVERNANCE.md)
+- ✅ **Kết quả đo kiểm & log chạy thực tế:** [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md)
+- 🏛️ **Kiến trúc kỹ thuật chi tiết:** [`HANZIFORGE_SYSTEM_DOCS.md`](HANZIFORGE_SYSTEM_DOCS.md)

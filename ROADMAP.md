@@ -104,11 +104,13 @@ hanziforge/
 - [x] Code optimization and component style modularization
 
 ### Week 10 — 13/10/2026 | Ch.8: Software Testing
-**Commit:** `feat: complete 2D spatial canvas fusion engine with full 8660 recipe catalogue`
+**Commit:** `feat: complete 2D spatial canvas fusion engine with full 8660 recipe catalogue` + `test: add behavioral, data-quality, and AI safety audit test suite`
 - [x] Multi-token spatial bonding physics and freeform canvas drag
-- [x] 10 IDS layout topological geometry detection engine
+- [x] 13 IDS layout topological geometry detection engine (with 3-token collinear guard)
 - [x] Recursive compound character crafting support
 - [x] Interactive Codex recipe book modal with search and locked/unlocked filters
+- [x] Zero-dependency Node unit test suite (`tests/*.test.js` — 20 assertions covering main flows, error cases, data quality, and XSS/safety)
+- [x] Reproducible performance benchmark (`scripts/run_benchmarks.js`) & CI workflow (`.github/workflows/ci.yml`)
 
 ### Week 11 — 20/10/2026 | Ch.9: Technical Documentation
 **Planned commit:** `feat: bilingual sentence corpus + audio pronunciation`
@@ -143,6 +145,6 @@ hanziforge/
 | Ch.5 | Software Architecture | System docs, module design |
 | Ch.6 | AI Coding | JS engine, data pipeline |
 | Ch.7 | Code Refactoring | Week 9 cleanup sprint |
-| Ch.8 | Testing | Week 10 unit tests |
+| Ch.8 | Testing | `tests/*.test.js` (20 assertions), `scripts/run_benchmarks.js`, `docs/TEST_RESULTS.md` |
 | Ch.9 | Documentation | Week 11 final docs |
 | Ch.10 | Final Presentation | Week 13 demo |
