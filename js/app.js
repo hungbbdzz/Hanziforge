@@ -201,7 +201,17 @@
     return results;
   }
 
-  // ── 3. Toast Notification System ─────────────────────────────────────────────
+  // ── 3. HTML Escape & Toast Notification System ───────────────────────────────
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function showToast(message, type = 'info') {
     const container = document.getElementById('toast-container');
     if (!container || !message) return;
@@ -215,10 +225,12 @@
 
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
-    toast.innerHTML = `
-      <span>${icons[type] || '💡'}</span>
-      <span>${message}</span>
-    `;
+    const iconSpan = document.createElement('span');
+    iconSpan.textContent = icons[type] || '💡';
+    const msgSpan = document.createElement('span');
+    msgSpan.textContent = String(message);
+    toast.appendChild(iconSpan);
+    toast.appendChild(msgSpan);
 
     const dismiss = () => {
       toast.style.opacity = '0';
@@ -313,8 +325,8 @@
 
     if (elVariant) {
       if (pair.isDifferent) {
+        elVariant.className = 'detail-variant-pill';
         elVariant.style.display = 'inline-block';
-        elVariant.style.cssText = 'display:inline-block;font-size:0.76rem;padding:0.15rem 0.55rem;border-radius:999px;background:rgba(245,158,11,0.14);color:var(--gold-light);border:1px solid rgba(245,158,11,0.35);';
         elVariant.textContent = scriptMode === 'traditional'
           ? `Giản thể: ${pair.simplified}`
           : `Phồn thể: ${pair.traditional}`;
@@ -841,6 +853,7 @@
   }
 
   // Export globals expected by builder.js and radicals.js
+  root.escapeHtml = escapeHtml;
   root.convertNumberedPinyinToAccents = convertNumberedPinyinToAccents;
   root.getEquivalentRadicals = getEquivalentRadicals;
   root.getCompatibleParts = getCompatibleParts;
@@ -854,6 +867,7 @@
     openVocabModal,
     closeVocabModal,
     showToast,
+    escapeHtml,
     renderStats,
     convertNumberedPinyinToAccents,
     getCompatibleParts,

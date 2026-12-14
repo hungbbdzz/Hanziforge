@@ -107,9 +107,12 @@ class RadicalExplorer {
     });
 
     if (filtered.length === 0) {
+      const safeQuery = window.escapeHtml
+        ? window.escapeHtml(this.searchQuery)
+        : String(this.searchQuery || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       this.gridContainer.innerHTML = `
         <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-dim);">
-          <p style="font-size: 1.1rem;">Không tìm thấy bộ thủ nào phù hợp với từ khóa "${this.searchQuery}"</p>
+          <p style="font-size: 1.1rem;">Không tìm thấy bộ thủ nào phù hợp với từ khóa "${safeQuery}"</p>
         </div>
       `;
       return;

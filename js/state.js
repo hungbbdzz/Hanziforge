@@ -140,17 +140,22 @@ class StateStore {
   }
 
   recordQuiz(score, total) {
+    const safeScore = Number.isFinite(score) ? Math.max(0, Math.floor(score)) : 0;
+    const safeTotal = Number.isFinite(total) ? Math.max(1, Math.floor(total)) : 1;
     this.state.quizStats.totalPlayed++;
-    this.state.quizStats.totalCorrect += score;
-    if (score > this.state.quizStats.bestScore) {
-      this.state.quizStats.bestScore = score;
+    this.state.quizStats.totalCorrect += safeScore;
+    if (safeScore > this.state.quizStats.bestScore) {
+      this.state.quizStats.bestScore = safeScore;
     }
     this.state.quizStats.history.push({
       date: new Date().toISOString(),
-      score,
-      total
+      score: safeScore,
+      total: safeTotal
     });
-    this.addXP(score * 10);
+    if (this.state.quizStats.history.length > 200) {
+      this.state.quizStats.history.shift();
+    }
+    this.addXP(safeScore * 10);
     this.saveState();
   }
 
@@ -205,18 +210,60 @@ class StateStore {
 
   importSaveFile(jsonStr) {
     try {
+      if (typeof jsonStr !== 'string' || jsonStr.length > 2 * 1024 * 1024) {
+        throw new Error("Tập tin lưu không hợp lệ hoặc vượt quá giới hạn 2MB!");
+      }
       const parsed = JSON.parse(jsonStr);
-      const data = parsed.saveData || parsed;
-      if (!data || typeof data !== 'object') {
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         throw new Error("Tập tin lưu không đúng định dạng HanziForge!");
       }
+      const hasOwn = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
+      const data = hasOwn(parsed, 'saveData') ? parsed.saveData : parsed;
+      if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        throw new Error("Tập tin lưu không đúng định dạng HanziForge!");
+      }
+
+      const cleanStringArray = (arr, maxLen) => {
+        if (!Array.isArray(arr)) return null;
+        const out = [];
+        const seen = new Set();
+        for (const item of arr) {
+          if (typeof item === 'string' && item.length > 0 && item.length <= 32 && !seen.has(item)) {
+            seen.add(item);
+            out.push(item);
+            if (out.length >= maxLen) break;
+          }
+        }
+        return out;
+      };
+
+      const safeCompleted = cleanStringArray(data.completedCharacters, 10000) || [];
+      const safeRadicals = cleanStringArray(data.learnedRadicals, 500) || [...DEFAULT_STATE.learnedRadicals];
+      const safeFlashcards = {};
+      if (data.flashcardProgress && typeof data.flashcardProgress === 'object' && !Array.isArray(data.flashcardProgress)) {
+        for (const [k, v] of Object.entries(data.flashcardProgress)) {
+          if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && typeof v === 'string' && v.length <= 32) {
+            safeFlashcards[k] = v;
+          }
+        }
+      }
+
+      const rawQuiz = (data.quizStats && typeof data.quizStats === 'object' && !Array.isArray(data.quizStats)) ? data.quizStats : {};
+      const safeQuiz = {
+        totalPlayed: Number.isFinite(rawQuiz.totalPlayed) && rawQuiz.totalPlayed >= 0 ? Math.floor(rawQuiz.totalPlayed) : 0,
+        totalCorrect: Number.isFinite(rawQuiz.totalCorrect) && rawQuiz.totalCorrect >= 0 ? Math.floor(rawQuiz.totalCorrect) : 0,
+        bestScore: Number.isFinite(rawQuiz.bestScore) && rawQuiz.bestScore >= 0 ? Math.floor(rawQuiz.bestScore) : 0,
+        history: Array.isArray(rawQuiz.history) ? rawQuiz.history.slice(-200) : []
+      };
+
       this.state = {
-        ...DEFAULT_STATE,
-        ...data,
-        completedCharacters: Array.isArray(data.completedCharacters) ? data.completedCharacters : [],
-        learnedRadicals: Array.isArray(data.learnedRadicals) ? data.learnedRadicals : [...DEFAULT_STATE.learnedRadicals],
-        xp: typeof data.xp === 'number' ? data.xp : 0,
-        streakDays: typeof data.streakDays === 'number' ? data.streakDays : 1,
+        learnedRadicals: safeRadicals,
+        completedCharacters: safeCompleted,
+        flashcardProgress: safeFlashcards,
+        scriptMode: data.scriptMode === 'traditional' ? 'traditional' : 'simplified',
+        quizStats: safeQuiz,
+        xp: typeof data.xp === 'number' && Number.isFinite(data.xp) && data.xp >= 0 ? Math.floor(data.xp) : 0,
+        streakDays: typeof data.streakDays === 'number' && Number.isFinite(data.streakDays) && data.streakDays >= 1 ? Math.floor(data.streakDays) : 1,
         lastActiveDate: getLocalDateString()
       };
       this.saveState();
@@ -251,4 +298,9 @@ class StateStore {
   }
 }
 
-window.appState = new StateStore();
+if (typeof window !== 'undefined') {
+  window.StateStore = StateStore;
+  window.appState = new StateStore();
+} else if (typeof global !== 'undefined') {
+  global.StateStore = StateStore;
+}

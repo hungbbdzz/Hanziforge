@@ -262,8 +262,11 @@ class SpatialGeometry {
       const br = bottom1.x < bottom2.x ? bottom2 : bottom1;
 
       // 1. Check Triangle Pyramid Recipe (品, 众, 森, 晶, 焱, 磊, 淼, 犇, 垚...)
+      // Require genuine 2D triangular spread (not a collinear vertical column or horizontal row)
       const triRes = SpatialGeometry.findRecipeWithAllographs('TRIANGLE_PYRAMID', [topToken.radical, bl.radical, br.radical]);
-      if (triRes) {
+      const baseSpanX = Math.abs(br.x - bl.x);
+      const verticalSpread = Math.max(bl.y, br.y) - topToken.y;
+      if (triRes && baseSpanX >= 12 && verticalSpread >= 10) {
         return {
           layout: 'TRIANGLE_PYRAMID',
           matchedCandidate: triRes.match,
@@ -277,10 +280,13 @@ class SpatialGeometry {
         };
       }
 
+      const xSpread = Math.max(...tokens.map(t => t.x)) - Math.min(...tokens.map(t => t.x));
+      const ySpread = Math.max(...tokens.map(t => t.y)) - Math.min(...tokens.map(t => t.y));
+
       // 2. Check Three-Part Horizontal Recipe (⿲ 湖, 树, 做...)
       const sortedX = [...tokens].sort((a, b) => a.x - b.x);
       const h3Res = SpatialGeometry.findRecipeWithAllographs('THREE_PART_H', [sortedX[0].radical, sortedX[1].radical, sortedX[2].radical]);
-      if (h3Res) {
+      if (h3Res && xSpread >= 15 && xSpread >= ySpread * 0.6) {
         return {
           layout: 'THREE_PART_H',
           matchedCandidate: h3Res.match,
@@ -296,7 +302,7 @@ class SpatialGeometry {
 
       // 3. Check Three-Part Vertical Recipe (⿳ 鼻, 曼...)
       const v3Res = SpatialGeometry.findRecipeWithAllographs('THREE_PART_V', [sortedByY[0].radical, sortedByY[1].radical, sortedByY[2].radical]);
-      if (v3Res) {
+      if (v3Res && ySpread >= 15 && ySpread >= xSpread * 0.6) {
         return {
           layout: 'THREE_PART_V',
           matchedCandidate: v3Res.match,
@@ -311,9 +317,6 @@ class SpatialGeometry {
       }
 
       // 4. Geometric fallback for 3 parts
-      const xSpread = Math.max(...tokens.map(t => t.x)) - Math.min(...tokens.map(t => t.x));
-      const ySpread = Math.max(...tokens.map(t => t.y)) - Math.min(...tokens.map(t => t.y));
-
       if (ySpread > xSpread) {
         return {
           layout: 'THREE_PART_V',
@@ -1457,11 +1460,12 @@ class HanziBuilder {
 
   flipCanvasPositions() {
     window.soundEngine?.playTap();
-    if (this.canvasTokens.length === 2 && this.lastReversedChar) {
-      this.pushUndoSnapshot();
-      const targetChar = this.lastReversedChar;
-      const [t1, t2] = this.canvasTokens;
+    if (this.canvasTokens.length !== 2) return;
+    this.pushUndoSnapshot();
+    const [t1, t2] = this.canvasTokens;
 
+    if (this.lastReversedChar && Array.isArray(this.lastReversedChar.components) && this.lastReversedChar.components.length >= 2) {
+      const targetChar = this.lastReversedChar;
       const comp1 = targetChar.components[0];
       const tokenForComp1 = this.canvasTokens.find(t => t.radical.normalize() === comp1.radical.normalize());
       const tokenForComp2 = this.canvasTokens.find(t => t.id !== tokenForComp1?.id);
@@ -1491,17 +1495,19 @@ class HanziBuilder {
         }
         this.updateTokenElementPosition(tokenForComp1);
         this.updateTokenElementPosition(tokenForComp2);
-      } else {
-        const tempX = t1.x; const tempY = t1.y;
-        t1.x = t2.x; t1.y = t2.y;
-        t2.x = tempX; t2.y = tempY;
-        this.updateTokenElementPosition(t1);
-        this.updateTokenElementPosition(t2);
+        if (this.suggestionAlert) this.suggestionAlert.style.display = 'none';
+        this.onCanvasStateChanged();
+        return;
       }
-
-      if (this.suggestionAlert) this.suggestionAlert.style.display = 'none';
-      this.onCanvasStateChanged();
     }
+
+    const tempX = t1.x; const tempY = t1.y;
+    t1.x = t2.x; t1.y = t2.y;
+    t2.x = tempX; t2.y = tempY;
+    this.updateTokenElementPosition(t1);
+    this.updateTokenElementPosition(t2);
+    if (this.suggestionAlert) this.suggestionAlert.style.display = 'none';
+    this.onCanvasStateChanged();
   }
 
   // ── Result Details & Feed ───────────────────────────────────────────────────
@@ -1806,7 +1812,7 @@ class HanziBuilder {
         if (loadBtn) {
           const char = loadBtn.dataset.char;
           const layout = loadBtn.dataset.layout;
-          const parts = (loadBtn.dataset.parts || '').split(',');
+          const parts = (loadBtn.dataset.parts || '').split(',').map(p => p.trim()).filter(Boolean);
           if (parts.length > 0) {
             this.loadRecipeOntoBoard({ character: char, layout: layout, parts: parts });
             this.closeCodex();
