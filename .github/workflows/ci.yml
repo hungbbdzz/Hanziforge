@@ -1,0 +1,31 @@
+name: HanziForge CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Syntax check all client JavaScript modules
+        run: |
+          for f in js/*.js data/*.js sw.js; do
+            node -c "$f"
+          done
+
+      - name: Run unit, data-quality, and safety audit tests
+        run: node --test tests/*.test.js
+
+      - name: Run spatial engine & dataset benchmarks
+        run: node scripts/run_benchmarks.js
